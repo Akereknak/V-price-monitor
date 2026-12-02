@@ -1,0 +1,70 @@
+search:
+  country: dk
+  currency: DKK
+  per_page: 96
+  max_pages: 2
+  order: price_low_to_high
+  catalog_ids: []
+run:
+  interval_seconds: 3600
+  jitter_seconds: 120
+  db_path: vinted.sqlite3
+  default_min_discount_pct: 30.0
+  request_delay_seconds: 1.5
+  user_agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)
+    Chrome/124.0.0.0 Safari/537.36
+llm:
+  enabled: true
+  provider: ollama
+  model: llama3.2
+  host: http://localhost:11434
+  match_confidence_threshold: 75.0
+  estimate_missing_prices: false
+notifier:
+  kind: console
+portfolio:
+- name: Arc'teryx Beta AR
+  brand: Arc'teryx
+  aliases:
+  - Arcteryx
+  - Arc teryx
+  keywords:
+  - Beta AR
+  - Beta-AR
+  exclude_keywords:
+  - kids
+  - child
+  reference_price: 650.0
+  min_discount_pct: 40.0
+  max_price: 400.0
+  sizes:
+  - M
+  - L
+  preferred_sizes: []
+  catalog_ids: []
+- name: Nike Air Max 1
+  brand: Nike
+  aliases: []
+  keywords:
+  - Air Max 1
+  exclude_keywords: []
+  reference_price: 150.0
+  min_discount_pct: 50.0
+  sizes: []
+  preferred_sizes: []
+  catalog_ids: []
+- name: nike
+  aliases: []
+  keywords: []
+  exclude_keywords: []
+  sizes: []
+  preferred_sizes: []
+  catalog_ids: []
+- name: North face
+  aliases: []
+  keywords: []
+  exclude_keywords: []
+  max_price: 1999.85
+  sizes: []
+  preferred_sizes: []
+  catalog_ids: []

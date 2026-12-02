@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Deals · Vinted Checker{% endblock %}
+
+{% block head %}
+{% if scheduler_status.running %}<meta http-equiv="refresh" content="30">{% endif %}
+{% endblock %}
+{% block content %}
+<hgroup>
+    <h1>Deals</h1>
+    <p>Listings that passed your discount thresholds.</p>
+</hgroup>
+
+<form method="get" action="/deals" class="deals-controls">
+    <label>Portfolio
+        <select name="portfolio" onchange="this.form.submit()">
+            <option value="">All portfolios</option>
+            {% for p in available_portfolios %}
+            <option value="{{ p }}" {% if portfolio_filter == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Sort by
+        <select name="sort" onchange="this.form.submit()">
+            <option value="newest"     {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+            <option value="oldest"     {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+            <option value="price_asc"  {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+            <option value="portfolio"  {% if sort == 'portfolio' %}selected{% endif %}>Portfolio name</option>
+        </select>
+    </label>
+    <label>Per page
+        <select name="limit" onchange="this.form.submit()">
+            {% for n in [25, 50, 100, 200] %}
+            <option value="{{ n }}" {% if limit == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+        </select>
+    </label>
+</form>
+
+{% if deals %}
+<form method="post" action="/deals/delete-all"
+      onsubmit="return confirm('Delete ALL {{ deals | length }} deals shown here? This cannot be undone.');">
+    <button type="submit" class="contrast">Clear all deals</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Seen</th>
+            <th>Portfolio</th>
+            <th>Price</th>
+            <th>Listing</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in deals %}
+        <tr>
+            <td><small>{{ d.first_seen }}</small></td>
+            <td>{{ d.portfolio }}</td>
+            <td><strong>{{ "%.2f"|format(d.last_price) }} {{ d.currency }}</strong></td>
+            <td><a href="{{ d.url }}" target="_blank" rel="noopener">Open on Vinted →</a></td>
+            <td>
+                <form method="post" action="/deals/{{ d.listing_id }}/delete" style="display:inline"
+                      onsubmit="return confirm('Delete this deal?');">
+                    <button type="submit" class="contrast outline">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p><em>No deals match the current filters.</em></p>
+{% endif %}
+{% endblock %}

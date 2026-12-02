@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% block head %}{% endblock %}
+    <title>{% block title %}Vinted Discount Checker{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="container">
+        <ul>
+            <li><strong>Vinted Checker</strong></li>
+        </ul>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/portfolio">Portfolio</a></li>
+            <li><a href="/deals">Deals</a></li>
+            <li><a href="/settings">Settings</a></li>
+        </ul>
+        <ul>
+            <li>
+                <span class="status-dot {% if scheduler_status.running %}on{% else %}off{% endif %}"
+                      title="Scheduler {% if scheduler_status.running %}running{% else %}stopped{% endif %}"></span>
+                {% if scheduler_status.running %}Running{% else %}Stopped{% endif %}
+            </li>
+        </ul>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="container">
+        <small>Config: <code>{{ request.app.state.vinted.config_path }}</code></small>
+    </footer>
+</body>
+</html>

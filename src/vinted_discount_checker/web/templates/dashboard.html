@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Vinted Checker{% endblock %}
+
+{% block head %}
+{% if scheduler_status.running %}<meta http-equiv="refresh" content="30">{% endif %}
+{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="grid">
+    <article>
+        <header>Portfolio</header>
+        <h2>{{ config.portfolio | length }}</h2>
+        <a href="/portfolio" role="button" class="secondary">Manage</a>
+    </article>
+    <article>
+        <header>Deals seen</header>
+        <h2>{{ deal_count }}</h2>
+        <a href="/deals" role="button" class="secondary">View</a>
+    </article>
+    <article>
+        <header>Scheduler</header>
+        <h2>{% if scheduler_status.running %}Running{% else %}Stopped{% endif %}</h2>
+        {% if scheduler_status.running %}
+        <form method="post" action="/scheduler/stop" style="display:inline">
+            <button type="submit" class="contrast">Stop</button>
+        </form>
+        {% else %}
+        <form method="post" action="/scheduler/start" style="display:inline">
+            <button type="submit">Start</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/scheduler/run-now" style="display:inline">
+            <button type="submit" class="secondary">Run now</button>
+        </form>
+    </article>
+</div>
+
+<article>
+    <header>Last run</header>
+    {% if scheduler_status.last_run_at %}
+    <p>
+        <strong>{{ scheduler_status.last_run_at }}</strong>
+        &mdash; {{ scheduler_status.last_run_deals }} deal(s)
+    </p>
+    {% else %}
+    <p>No runs yet.</p>
+    {% endif %}
+    {% if scheduler_status.last_error %}
+    <p><mark>Last error: {{ scheduler_status.last_error }}</mark></p>
+    {% endif %}
+</article>
+
+<h2>Recent deals</h2>
+{% if recent %}
+<table>
+    <thead>
+        <tr>
+            <th>When</th>
+            <th>Portfolio</th>
+            <th>Price</th>
+            <th>Link</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in recent %}
+        <tr>
+            <td><small>{{ d.first_seen }}</small></td>
+            <td>{{ d.portfolio }}</td>
+            <td>{{ "%.2f"|format(d.last_price) }} {{ d.currency }}</td>
+            <td><a href="{{ d.url }}" target="_blank" rel="noopener">Open</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p><em>No deals yet. Start the scheduler or hit "Run now".</em></p>
+{% endif %}
+{% endblock %}

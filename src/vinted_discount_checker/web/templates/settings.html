@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Settings · Vinted Checker{% endblock %}
+
+{% block content %}
+<h1>Settings</h1>
+
+{% if errors %}
+<article class="error-box">
+    <strong>Please fix the following:</strong>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</article>
+{% endif %}
+
+<form method="post" action="/settings/save">
+
+<h2>Search</h2>
+<div class="grid">
+    <label>Country (Vinted domain suffix)
+        <input type="text" name="country" value="{{ config.search.country }}" required>
+        <small>de, fr, nl, it, es, pl, co.uk, com …</small>
+    </label>
+    <label>Price currency
+        <input type="text" value="DKK" readonly aria-readonly="true">
+        <small>Search results and maximum prices are always in Danish kroner.</small>
+    </label>
+</div>
+<label>Max pages / item
+    <input type="number" name="max_pages" value="{{ config.search.max_pages }}" min="1" required>
+    <small>How many result pages to walk per portfolio item on each pass.</small>
+</label>
+<label>Catalog IDs (comma-separated, optional)
+    <input type="text" name="catalog_ids"
+           value="{{ config.search.catalog_ids | join(', ') }}"
+           placeholder="e.g. 2050, 1904">
+</label>
+
+<h2>Schedule &amp; run</h2>
+<div class="grid">
+    <label>Interval seconds
+        <input type="number" name="interval_seconds" value="{{ config.run.interval_seconds }}" min="1" required>
+        <small>3600 = 1 hour</small>
+    </label>
+    <label>Jitter seconds
+        <input type="number" name="jitter_seconds" value="{{ config.run.jitter_seconds }}" min="0" required>
+    </label>
+</div>
+<div class="grid">
+    <label>Default min discount %
+        <input type="number" name="default_min_discount_pct" step="1" min="0" max="100"
+               value="{{ config.run.default_min_discount_pct }}" required>
+    </label>
+    <label>Request delay (s)
+        <input type="number" name="request_delay_seconds" step="0.1" min="0"
+               value="{{ config.run.request_delay_seconds }}" required>
+    </label>
+    <label>SQLite path
+        <input type="text" name="db_path" value="{{ config.run.db_path }}" required>
+    </label>
+</div>
+
+<h2>Local LLM (Ollama)</h2>
+<label>
+    <input type="checkbox" name="llm_enabled" value="1" {% if config.llm.enabled %}checked{% endif %}>
+    Enable LLM assist
+</label>
+<div class="grid">
+    <label>Model
+        <input type="text" name="llm_model" value="{{ config.llm.model }}" required>
+    </label>
+    <label>Host
+        <input type="text" name="llm_host" value="{{ config.llm.host }}" required>
+    </label>
+    <label>Match confidence threshold
+        <input type="number" name="llm_match_threshold" step="1" min="0" max="100"
+               value="{{ config.llm.match_confidence_threshold }}" required>
+    </label>
+</div>
+<label>
+    <input type="checkbox" name="llm_estimate_prices" value="1" {% if config.llm.estimate_missing_prices %}checked{% endif %}>
+    Ask the model to estimate missing retail prices
+</label>
+
+<h2>Notifier</h2>
+<div class="grid">
+    <label>Kind
+        <select name="notifier_kind">
+            <option value="console" {% if config.notifier.kind == 'console' %}selected{% endif %}>console</option>
+            <option value="webhook" {% if config.notifier.kind == 'webhook' %}selected{% endif %}>webhook</option>
+        </select>
+    </label>
+    <label>Webhook URL (required when kind=webhook)
+        <input type="url" name="notifier_webhook_url"
+               value="{{ config.notifier.webhook_url or '' }}"
+               placeholder="https://example.com/hook">
+    </label>
+</div>
+
+<button type="submit">Save settings</button>
+</form>
+{% endblock %}

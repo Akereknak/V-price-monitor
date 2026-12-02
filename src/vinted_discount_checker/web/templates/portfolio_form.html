@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Edit{% else %}New{% endif %} portfolio item · Vinted Checker{% endblock %}
+
+{% block content %}
+<h1>{% if item and index is not none %}Edit item{% else %}New portfolio item{% endif %}</h1>
+
+{% if errors %}
+<article class="error-box">
+    <strong>Please fix the following:</strong>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</article>
+{% endif %}
+
+<form method="post" action="/portfolio/save">
+    <input type="hidden" name="index" value="{{ index if index is not none else '' }}">
+
+    <label>Name
+        <input type="text" name="name" required
+               value="{{ item.name if item else '' }}"
+               placeholder="e.g. Arc'teryx Beta AR">
+        <small>Human-readable identifier used in notifications.</small>
+    </label>
+
+    <div class="grid">
+        <label>Brand
+            <input type="text" name="brand"
+                   value="{{ item.brand if item and item.brand else '' }}"
+                   placeholder="Arc'teryx">
+        </label>
+        <label>Aliases (comma-separated)
+            <input type="text" name="aliases"
+                   value="{{ item.aliases | join(', ') if item else '' }}"
+                   placeholder="Arcteryx, Arc teryx">
+        </label>
+    </div>
+
+    <label>Keywords (comma-separated, any-of match)
+        <input type="text" name="keywords"
+               value="{{ item.keywords | join(', ') if item else '' }}"
+               placeholder="Beta AR, Beta-AR">
+    </label>
+
+    <label>Exclude keywords (comma-separated; any hit kills the match)
+        <input type="text" name="exclude_keywords"
+               value="{{ item.exclude_keywords | join(', ') if item else '' }}"
+               placeholder="kids, child, damaged">
+    </label>
+
+    <article class="price-limit">
+        <header>Price limit</header>
+        <label>Max price (DKK)
+            <input type="number" step="0.01" min="0.01" name="max_price" required
+                   value="{{ item.max_price if item and item.max_price is not none else '' }}"
+                   placeholder="e.g. 500">
+            <small>Only listings at or below this DKK price are considered.</small>
+        </label>
+    </article>
+
+    <div class="grid">
+        <label>Required sizes (hard filter)
+            <input type="text" name="sizes"
+                   value="{{ item.sizes | join(', ') if item else '' }}"
+                   placeholder="M, L">
+            <small>Comma-separated. Listings in other sizes are rejected. Leave blank for no filter.</small>
+        </label>
+        <label>Preferred sizes (soft boost)
+            <input type="text" name="preferred_sizes"
+                   value="{{ item.preferred_sizes | join(', ') if item else '' }}"
+                   placeholder="L">
+            <small>Nudge fuzzy score up when the listing matches your preferred size — but still consider others.</small>
+        </label>
+    </div>
+
+    <div class="grid">
+        <label>Item type
+            <input type="text" name="item_type"
+                   value="{{ item.item_type if item and item.item_type else '' }}"
+                   placeholder="jacket, sneakers, backpack">
+            <small>
+                Free-text category. When the local LLM is enabled, listings
+                that share the brand name but are a different type (stickers,
+                patches, hats, keychains…) will be rejected.
+            </small>
+        </label>
+        <label>Vinted catalog IDs (comma-separated)
+            <input type="text" name="catalog_ids"
+                   value="{{ item.catalog_ids | join(', ') if item else '' }}"
+                   placeholder="e.g. 1904">
+            <small>
+                Hard filter. Find IDs by browsing Vinted and copying <code>catalog[]=</code>
+                from the URL. Overrides the global setting.
+            </small>
+        </label>
+    </div>
+
+    <button type="submit">Save</button>
+    <a href="/portfolio" role="button" class="secondary outline">Cancel</a>
+</form>
+{% endblock %}

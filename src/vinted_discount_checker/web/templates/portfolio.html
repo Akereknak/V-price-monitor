@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Portfolio · Vinted Checker{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>Portfolio</h1>
+    <p>Items you're watching. The scheduler searches Vinted for each entry every pass.</p>
+</hgroup>
+
+{% if error %}<mark>{{ error }}</mark>{% endif %}
+
+<p><a href="/portfolio/new" role="button">+ Add item</a></p>
+
+{% if config.portfolio %}
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Brand</th>
+            <th>Keywords</th>
+            <th>Sizes</th>
+            <th>Max price (DKK)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in config.portfolio %}
+        <tr>
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.brand or "—" }}</td>
+            <td><small>{{ item.keywords | join(", ") or "—" }}</small></td>
+            <td><small>{{ item.sizes | join(", ") or "—" }}</small></td>
+            <td>{{ "%.2f"|format(item.max_price) if item.max_price is not none else "—" }}</td>
+            <td>
+                <a href="/portfolio/{{ loop.index0 }}/edit" role="button" class="secondary outline">Edit</a>
+                <form method="post" action="/portfolio/{{ loop.index0 }}/delete" style="display:inline"
+                      onsubmit="return confirm('Delete {{ item.name }}?');">
+                    <button type="submit" class="contrast outline">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p><em>No portfolio items yet.</em></p>
+{% endif %}
+{% endblock %}
